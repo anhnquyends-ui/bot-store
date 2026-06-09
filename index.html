@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradingBot Pro — Bán Bot MT5 Tự Động</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0a0a0f;
+    --bg2:#12121a;
+    --bg3:#1a1a26;
+    --border:#2a2a3d;
+    --text:#e8e8f0;
+    --muted:#8888aa;
+    --accent:#7c6fef;
+    --accent2:#5a4fd6;
+    --green:#22c55e;
+    --gold:#f59e0b;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+
+  /* NAV */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,15,0.95);backdrop-filter:blur(8px);z-index:100}
+  .logo{font-size:1.2rem;font-weight:700;color:#fff;letter-spacing:-0.5px}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;gap:2rem}
+  .nav-links a{color:var(--muted);font-size:0.9rem;transition:color 0.2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-cta{background:var(--accent);color:#fff;padding:0.5rem 1.2rem;border-radius:8px;font-size:0.9rem;font-weight:600;transition:background 0.2s}
+  .nav-cta:hover{background:var(--accent2)}
+
+  /* HERO */
+  .hero{text-align:center;padding:5rem 2rem 4rem;max-width:800px;margin:0 auto}
+  .hero-badge{display:inline-block;background:rgba(124,111,239,0.15);border:1px solid rgba(124,111,239,0.3);color:var(--accent);font-size:0.8rem;padding:0.3rem 1rem;border-radius:100px;margin-bottom:1.5rem;letter-spacing:0.5px}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.2;margin-bottom:1.2rem;color:#fff}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--muted);font-size:1.05rem;max-width:560px;margin:0 auto 2rem}
+  .hero-stats{display:flex;justify-content:center;gap:3rem;margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border)}
+  .stat-item{text-align:center}
+  .stat-num{font-size:1.8rem;font-weight:700;color:#fff}
+  .stat-label{font-size:0.8rem;color:var(--muted);margin-top:0.2rem}
+
+  /* BOTS SECTION */
+  .section{padding:4rem 2rem;max-width:1100px;margin:0 auto}
+  .section-title{text-align:center;margin-bottom:0.5rem;font-size:1.6rem;font-weight:700;color:#fff}
+  .section-sub{text-align:center;color:var(--muted);margin-bottom:3rem;font-size:0.95rem}
+
+  /* BOT CARDS */
+  .bot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+  .bot-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;cursor:pointer;transition:border-color 0.2s,transform 0.2s;position:relative}
+  .bot-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .bot-card.featured{border-color:var(--accent)}
+  .featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:0.72rem;padding:0.25rem 0.8rem;border-radius:100px;white-space:nowrap;font-weight:600}
+  .bot-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem}
+  .bot-card h3{font-size:1rem;font-weight:600;color:#fff;margin-bottom:0.4rem}
+  .bot-card p{font-size:0.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+  .bot-features{list-style:none;margin-bottom:1.2rem}
+  .bot-features li{font-size:0.8rem;color:var(--muted);padding:0.2rem 0;display:flex;align-items:center;gap:0.5rem}
+  .bot-features li::before{content:'✓';color:var(--green);font-weight:700;font-size:0.75rem}
+  .bot-price{font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.2rem}
+  .bot-price span{font-size:0.8rem;color:var(--muted);font-weight:400}
+  .bot-btn{width:100%;padding:0.65rem;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:8px;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:0.5rem}
+  .bot-btn:hover,.bot-card.featured .bot-btn{background:var(--accent);color:#fff}
+
+  /* PACKAGES */
+  .pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+  .pkg-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;position:relative;transition:border-color 0.2s}
+  .pkg-card.popular{border-color:var(--accent)}
+  .popular-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:0.75rem;padding:0.3rem 1rem;border-radius:100px;font-weight:600;white-space:nowrap}
+  .pkg-name{font-size:0.85rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem}
+  .pkg-price{font-size:2.2rem;font-weight:700;color:#fff;line-height:1}
+  .pkg-price small{font-size:1rem;color:var(--muted);font-weight:400}
+  .pkg-desc{color:var(--muted);font-size:0.88rem;margin:0.8rem 0 1.5rem}
+  .pkg-features{list-style:none;margin-bottom:1.5rem}
+  .pkg-features li{padding:0.45rem 0;font-size:0.88rem;color:var(--text);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.6rem}
+  .pkg-features li:last-child{border:none}
+  .pkg-features .check{color:var(--green);font-size:0.85rem}
+  .pkg-features .cross{color:#ef4444;font-size:0.85rem}
+  .pkg-btn{width:100%;padding:0.8rem;border-radius:10px;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none}
+  .pkg-btn-outline{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .pkg-btn-outline:hover{background:var(--accent);color:#fff}
+  .pkg-btn-filled{background:var(--accent);color:#fff}
+  .pkg-btn-filled:hover{background:var(--accent2)}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+  .modal-overlay.active{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:480px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
+  .modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+  .modal-close:hover{color:var(--text)}
+  .modal h2{font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:0.3rem}
+  .modal-pkg{font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem}
+  .step{display:none}
+  .step.active{display:block}
+
+  /* PAYMENT */
+  .amount-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center}
+  .amount-label{font-size:0.82rem;color:var(--muted)}
+  .amount-value{font-size:1.3rem;font-weight:700;color:var(--gold)}
+  .wallet-label{font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem}
+  .wallet-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.8rem}
+  .wallet-addr{font-size:0.78rem;color:var(--text);font-family:monospace;word-break:break-all;flex:1}
+  .copy-btn{background:var(--accent);color:#fff;border:none;padding:0.4rem 0.8rem;border-radius:6px;font-size:0.78rem;cursor:pointer;white-space:nowrap;transition:background 0.2s}
+  .copy-btn:hover{background:var(--accent2)}
+  .qr-placeholder{width:140px;height:140px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin:1rem auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.5rem}
+  .qr-placeholder p{font-size:0.72rem;color:var(--muted);text-align:center}
+  .warn-box{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:0.8rem 1rem;font-size:0.8rem;color:#f59e0b;margin:1rem 0}
+  .contact-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0}
+  .contact-box p{font-size:0.82rem;color:var(--muted);margin-bottom:0.5rem}
+  .contact-links{display:flex;gap:0.8rem;flex-wrap:wrap}
+  .contact-link{display:flex;align-items:center;gap:0.4rem;background:var(--accent);color:#fff;padding:0.4rem 0.9rem;border-radius:6px;font-size:0.82rem;font-weight:600;transition:background 0.2s}
+  .contact-link:hover{background:var(--accent2)}
+  .confirm-btn{width:100%;padding:0.8rem;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:0.95rem;font-weight:600;cursor:pointer;margin-top:1rem;transition:opacity 0.2s}
+  .confirm-btn:hover{opacity:0.85}
+  .select-bot{margin-bottom:1.2rem}
+  .select-bot label{font-size:0.82rem;color:var(--muted);display:block;margin-bottom:0.5rem}
+  .bot-select-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+  .bot-option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.8rem;font-size:0.8rem;cursor:pointer;transition:all 0.2s;text-align:center;color:var(--text)}
+  .bot-option:hover,.bot-option.selected{border-color:var(--accent);color:var(--accent);background:rgba(124,111,239,0.08)}
+
+  /* HOW IT WORKS */
+  .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem}
+  .step-item{text-align:center;padding:1.5rem}
+  .step-num{width:48px;height:48px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:var(--accent);margin:0 auto 1rem}
+  .step-item h4{font-size:0.95rem;font-weight:600;color:#fff;margin-bottom:0.4rem}
+  .step-item p{font-size:0.82rem;color:var(--muted)}
+
+  /* FAQ */
+  .faq-item{border-bottom:1px solid var(--border);padding:1.2rem 0}
+  .faq-q{font-size:0.95rem;font-weight:600;color:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .faq-a{font-size:0.88rem;color:var(--muted);margin-top:0.8rem;display:none;line-height:1.6}
+  .faq-item.open .faq-a{display:block}
+  .faq-arrow{transition:transform 0.2s;color:var(--muted)}
+  .faq-item.open .faq-arrow{transform:rotate(180deg)}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:0.82rem}
+
+  .divider{height:1px;background:var(--border);margin:0 2rem}
+  .copied{color:var(--green)!important}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Trading<span>Bot</span>Pro</div>
+  <div class="nav-links">
+    <a href="#bots">Sản phẩm</a>
+    <a href="#packages">Gói</a>
+    <a href="#how">Hướng dẫn</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a href="#packages" class="nav-cta">Mua ngay</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">⚡ Bot MT5 chuyên nghiệp</div>
+  <h1>Giao dịch thông minh<br>với <span>Bot tự động</span></h1>
+  <p>Bộ bot MT5 đa chiến lược — từ bán tự động đến HFT, copytrade. Cài đặt đơn giản, hiệu quả ngay từ ngày đầu.</p>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Khách hàng</div></div>
+    <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Loại bot</div></div>
+    <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Hỗ trợ</div></div>
+    <div class="stat-item"><div class="stat-num">MT5</div><div class="stat-label">Nền tảng</div></div>
+  </div>
+</div>
+
+<!-- BOTS -->
+<div class="section" id="bots">
+  <div class="section-title">Các loại bot</div>
+  <div class="section-sub">Chọn bot phù hợp với phong cách giao dịch của bạn</div>
+  <div class="bot-grid">
+    <div class="bot-card" onclick="openModal('Bán tự động','29')">
+      <div class="bot-icon" style="background:rgba(124,111,239,0.15)">🤖</div>
+      <h3>Bot bán tự động</h3>
+      <p>Bạn vào lệnh tay, bot tự gắn SL/TP ngay lập tức theo hệ số tùy chỉnh.</p>
+      <ul class="bot-features">
+        <li>Tự động gắn SL & TP</li>
+        <li>Hệ số cài ngoài tham số</li>
+        <li>Hỗ trợ 4 & 5 digit broker</li>
+        <li>Phát hiện lệnh tức thì</li>
+      </ul>
+      <div class="bot-price">$29 <span>/ vĩnh viễn</span></div>
+      <button class="bot-btn">Mua bot này</button>
+    </div>
+
+    <div class="bot-card featured" onclick="openModal('Tự động','49')">
+      <div class="featured-badge">Bán chạy</div>
+      <div class="bot-icon" style="background:rgba(34,197,94,0.15)">⚡</div>
+      <h3>Bot tự động</h3>
+      <p>EA tự động vào lệnh theo tín hiệu MA, RSI, Bollinger. Không cần giám sát.</p>
+      <ul class="bot-features">
+        <li>Tự động vào/đóng lệnh</li>
+        <li>Đa chiến lược tích hợp</li>
+        <li>Quản lý rủi ro tự động</li>
+        <li>Max loss per day</li>
+      </ul>
+      <div class="bot-price">$49 <span>/ vĩnh viễn</span></div>
+      <button class="bot-btn">Mua bot này</button>
+    </div>
+
+    <div class="bot-card" onclick="openModal('HFT Arbitrage','1000')">
+      <div class="bot-icon" style="background:rgba(245,158,11,0.15)">🔥</div>
+      <h3>Bot HFT</h3>
+      <p>Arbitrage 2 sàn qua shared file. Bắt chênh lệch giá tốc độ cao giữa 2 MT5.</p>
+      <ul class="bot-features">
+        <li>Master + Slave EA</li>
+        <li>Arbitrage 2 sàn</li>
+        <li>Max loss/day tự động</li>
+        <li>Latency tối ưu</li>
+      </ul>
+      <div class="bot-price">$1,000 <span>/ vĩnh viễn</span></div>
+      <button class="bot-btn">Mua bot này</button>
+    </div>
+
+    <div class="bot-card" onclick="openModal('Cân lệnh','59')">
+      <div class="bot-icon" style="background:rgba(239,68,68,0.15)">⚖️</div>
+      <h3>Bot cân lệnh</h3>
+      <p>Tự động hedge và cân bằng lệnh. Giảm drawdown, bảo vệ tài khoản hiệu quả.</p>
+      <ul class="bot-features">
+        <li>Hedge tự động</li>
+        <li>Cân bằng lệnh 2 chiều</li>
+        <li>Dashboard trực quan</li>
+        <li>Trailing stop tích hợp</li>
+      </ul>
+      <div class="bot-price">$59 <span>/ vĩnh viễn</span></div>
+      <button class="bot-btn">Mua bot này</button>
+    </div>
+
+    <div class="bot-card" onclick="openModal('Copytrade','39')">
+      <div class="bot-icon" style="background:rgba(20,184,166,0.15)">📡</div>
+      <h3>Bot copytrade</h3>
+      <p>Copy lệnh từ tài khoản master sang nhiều slave. Cùng sàn hoặc khác sàn MT5.</p>
+      <ul class="bot-features">
+        <li>1 master → nhiều slave</li>
+        <li>Copy theo tỉ lệ lot</li>
+        <li>Lọc symbol linh hoạt</li>
+        <li>Reverse copy (đảo chiều)</li>
+      </ul>
+      <div class="bot-price">$39 <span>/ vĩnh viễn</span></div>
+      <button class="bot-btn">Mua bot này</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PACKAGES -->
+<div class="section" id="packages">
+  <div class="section-title">Gói combo</div>
+  <div class="section-sub">Mua combo tiết kiệm hơn mua lẻ</div>
+  <div class="pkg-grid">
+    <div class="pkg-card">
+      <div class="pkg-name">Basic</div>
+      <div class="pkg-price">$49 <small>/ vĩnh viễn</small></div>
+      <div class="pkg-desc">Dành cho trader mới bắt đầu muốn tự động hóa cơ bản.</div>
+      <ul class="pkg-features">
+        <li><span class="check">✓</span> Bot bán tự động (SL/TP)</li>
+        <li><span class="check">✓</span> Bot copytrade</li>
+        <li><span class="check">✓</span> Hỗ trợ cài đặt qua Telegram</li>
+        <li><span class="check">✓</span> Update miễn phí 6 tháng</li>
+        <li><span class="cross">✗</span> Bot tự động / HFT</li>
+        <li><span class="cross">✗</span> Bot cân lệnh</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-outline" onclick="openModal('Basic','49')">Mua gói Basic</button>
+    </div>
+
+    <div class="pkg-card popular">
+      <div class="popular-badge">🔥 Phổ biến nhất</div>
+      <div class="pkg-name">Pro</div>
+      <div class="pkg-price">$99 <small>/ vĩnh viễn</small></div>
+      <div class="pkg-desc">Đầy đủ công cụ cho trader nghiêm túc. Tiết kiệm $77 so với mua lẻ.</div>
+      <ul class="pkg-features">
+        <li><span class="check">✓</span> Bot bán tự động</li>
+        <li><span class="check">✓</span> Bot tự động đa chiến lược</li>
+        <li><span class="check">✓</span> Bot copytrade</li>
+        <li><span class="check">✓</span> Bot cân lệnh</li>
+        <li><span class="check">✓</span> Hỗ trợ ưu tiên 24/7</li>
+        <li><span class="check">✓</span> Update miễn phí vĩnh viễn</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-filled" onclick="openModal('Pro','99')">Mua gói Pro</button>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-name">VIP</div>
+      <div class="pkg-price">$169 <small>/ vĩnh viễn</small></div>
+      <div class="pkg-desc">Toàn bộ bộ bot + HFT Arbitrage + hỗ trợ setup tận tay.</div>
+      <ul class="pkg-features">
+        <li><span class="check">✓</span> Tất cả bot trong gói Pro</li>
+        <li><span class="check">✓</span> Bot HFT Arbitrage 2 sàn</li>
+        <li><span class="check">✓</span> Setup & cấu hình tận tay</li>
+        <li><span class="check">✓</span> Tư vấn chiến lược 1-1</li>
+        <li><span class="check">✓</span> Hỗ trợ ưu tiên vĩnh viễn</li>
+        <li><span class="check">✓</span> Update miễn phí vĩnh viễn</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-outline" onclick="openModal('VIP','169')">Mua gói VIP</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<div class="section" id="how">
+  <div class="section-title">Cách mua & nhận bot</div>
+  <div class="section-sub">Chỉ 4 bước đơn giản</div>
+  <div class="steps-grid">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <h4>Chọn gói</h4>
+      <p>Chọn bot hoặc combo phù hợp với nhu cầu giao dịch của bạn</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <h4>Thanh toán USDT</h4>
+      <p>Chuyển USDT (TRC20) đúng số tiền đến địa chỉ ví hiển thị</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <h4>Liên hệ xác nhận</h4>
+      <p>Gửi ảnh chụp giao dịch qua Telegram kèm tên gói đã mua</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <h4>Nhận & cài đặt</h4>
+      <p>Nhận file bot + hướng dẫn cài đặt chi tiết trong 15 phút</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FAQ -->
+<div class="section" id="faq">
+  <div class="section-title">Câu hỏi thường gặp</div>
+  <div class="section-sub" style="margin-bottom:2rem">Giải đáp thắc mắc phổ biến</div>
+  <div style="max-width:700px;margin:0 auto">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Bot có hoạt động với mọi broker MT5 không? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Có. Bot tương thích với tất cả broker sử dụng nền tảng MetaTrader 5, bao gồm cả broker 4 digit và 5 digit. Chỉ cần bật "Allow Algo Trading" trong MT5 là sử dụng được.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Sau khi mua tôi nhận bot qua đâu? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Sau khi thanh toán, bạn liên hệ qua Telegram kèm ảnh chụp giao dịch. Chúng tôi sẽ gửi file .mq5 và hướng dẫn cài đặt chi tiết trong vòng 15 phút (giờ hành chính) hoặc tối đa 1 giờ.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Bot có giới hạn số tài khoản sử dụng không? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Gói Basic và Pro: sử dụng được trên 2 tài khoản MT5. Gói VIP: không giới hạn số tài khoản. Nếu cần thêm account, liên hệ để được hỗ trợ.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Tôi không biết lập trình, có cài được không? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Hoàn toàn được. Chúng tôi cung cấp hướng dẫn cài đặt từng bước bằng hình ảnh. Gói VIP còn được hỗ trợ cài đặt trực tiếp qua TeamViewer/AnyDesk nếu cần.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Có hoàn tiền không nếu bot không hoạt động? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Chúng tôi hỗ trợ kỹ thuật đến khi bot chạy được trên máy của bạn. Do tính chất sản phẩm số, không hoàn tiền sau khi đã giao file. Vui lòng liên hệ trước khi mua nếu có thắc mắc.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:0.5rem;color:#fff;font-weight:600">TradingBotPro</p>
+  <p>Bot MT5 chuyên nghiệp — Thanh toán USDT TRC20 an toàn</p>
+  <p style="margin-top:0.5rem">© 2025 TradingBotPro. All rights reserved.</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modal-title">Thanh toán</h2>
+    <div class="modal-pkg" id="modal-pkg"></div>
+
+    <!-- Step 1: Chọn bot (nếu mua lẻ) -->
+    <div class="step active" id="step1">
+      <div class="select-bot" id="bot-select-wrap">
+        <label>Chọn bot muốn mua:</label>
+        <div class="bot-select-grid" id="bot-select-grid"></div>
+      </div>
+      <div class="amount-box">
+        <div><div class="amount-label">Số tiền thanh toán</div><div class="amount-value" id="pay-amount">$0 USDT</div></div>
+        <div style="font-size:0.8rem;color:var(--muted)">TRC20</div>
+      </div>
+      <div class="wallet-label">Địa chỉ ví USDT TRC20:</div>
+      <div class="wallet-box">
+        <!-- ⚠️ THAY ĐỊA CHỈ VÍ TRC20 CỦA MÀY VÀO ĐÂY -->
+        <div class="wallet-addr" id="wallet-addr">TKhXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</div>
+        <button class="copy-btn" onclick="copyWallet()">Copy</button>
+      </div>
+      <div class="qr-placeholder">
+        <div style="font-size:2rem">📱</div>
+        <p>QR Code ví TRC20<br><span style="font-size:0.65rem">(Thêm QR vào đây)</span></p>
+      </div>
+      <div class="warn-box">⚠️ Chỉ gửi USDT mạng TRC20 (Tron). Gửi sai mạng sẽ mất tiền không lấy lại được.</div>
+      <div class="contact-box">
+        <p>Sau khi chuyển, gửi bill xác nhận qua:</p>
+        <div class="contact-links">
+          <!-- ⚠️ THAY USERNAME TELEGRAM CỦA MÀY -->
+          <a class="contact-link" href="https://t.me/yourusername" target="_blank">📱 Telegram</a>
+          <!-- ⚠️ THAY SỐ ZALO CỦA MÀY -->
+          <a class="contact-link" href="https://zalo.me/0123456789" target="_blank">💬 Zalo</a>
+        </div>
+      </div>
+      <button class="confirm-btn" onclick="nextStep()">✅ Tôi đã chuyển tiền → Liên hệ xác nhận</button>
+    </div>
+
+    <!-- Step 2: Xác nhận -->
+    <div class="step" id="step2">
+      <div style="text-align:center;padding:1rem 0">
+        <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+        <h3 style="color:#fff;margin-bottom:0.5rem">Cảm ơn bạn đã mua!</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:1.5rem">Vui lòng liên hệ ngay để xác nhận thanh toán và nhận bot trong 15 phút.</p>
+        <div class="contact-links" style="justify-content:center">
+          <a class="contact-link" href="https://t.me/yourusername" target="_blank">📱 Liên hệ Telegram</a>
+          <a class="contact-link" href="https://zalo.me/0123456789" target="_blank">💬 Liên hệ Zalo</a>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:1.2rem">Gửi kèm: Ảnh chụp giao dịch + Tên gói đã mua</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WALLET = "TKhXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"; // ← THAY ĐỊA CHỈ VÍ TRC20
+
+const BOTS = [
+  {name:"Bán tự động", price:29},
+  {name:"Tự động",     price:49},
+  {name:"HFT",         price:1000},
+  {name:"Cân lệnh",    price:59},
+  {name:"Copytrade",   price:39},
+];
+
+const PACKAGES = {
+  "Basic":49, "Pro":99, "VIP":169
+};
+
+let currentPkg = "";
+let currentPrice = 0;
+let selectedBot = "";
+let isPackage = false;
+
+function openModal(name, price){
+  currentPkg = name;
+  currentPrice = parseInt(price);
+  isPackage = PACKAGES[name] !== undefined;
+
+  document.getElementById("modal-title").textContent = "Thanh toán — " + name;
+  document.getElementById("modal-pkg").textContent = isPackage ? "Gói combo " + name : "Bot " + name;
+  document.getElementById("pay-amount").textContent = "$" + price + " USDT";
+
+  const wrap = document.getElementById("bot-select-wrap");
+  const grid = document.getElementById("bot-select-grid");
+
+  if(isPackage){
+    wrap.style.display = "none";
+  } else {
+    wrap.style.display = "none"; // mua lẻ đã biết bot rồi
+    selectedBot = name;
+  }
+
+  document.getElementById("step1").className = "step active";
+  document.getElementById("step2").className = "step";
+  document.getElementById("modal").classList.add("active");
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("active");
+}
+
+function closeModalOutside(e){
+  if(e.target.id === "modal") closeModal();
+}
+
+function copyWallet(){
+  navigator.clipboard.writeText(WALLET).then(()=>{
+    const btn = document.querySelector(".copy-btn");
+    btn.textContent = "Đã copy!";
+    btn.classList.add("copied");
+    setTimeout(()=>{btn.textContent="Copy";btn.classList.remove("copied")},2000);
+  });
+}
+
+function nextStep(){
+  document.getElementById("step1").className = "step";
+  document.getElementById("step2").className = "step active";
+}
+
+function toggleFaq(el){
+  const item = el.parentElement;
+  item.classList.toggle("open");
+}
+</script>
+</body>
+</html>
